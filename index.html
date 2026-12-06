@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fill Health">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<title>Fill Health Monitor</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div><div class="eyebrow">PERSONAL HEALTH MONITOR</div><h1>Fill <span>Health</span></h1></div>
+  <button class="icon-btn" id="backupQuick" aria-label="備份資料">⇧</button>
+</header>
+<main>
+  <section class="page active" id="page-overview">
+    <div class="page-head"><div><div class="eyebrow">OVERVIEW</div><h2>健康總覽</h2></div><select id="rangeSelect" class="range"><option value="7">近 7 天</option><option value="28" selected>近 28 天</option><option value="90">近 90 天</option><option value="all">全部</option></select></div>
+    <div id="dataNotice" class="notice hidden"></div>
+    <div class="metric-grid">
+      <article class="metric"><div class="metric-label">平均睡眠</div><div class="metric-value" id="kpiSleep">—</div><div class="metric-sub">小時 / 晚</div></article>
+      <article class="metric"><div class="metric-label">夜間 HRV</div><div class="metric-value" id="kpiHrv">—</div><div class="metric-sub">ms · 平均</div></article>
+      <article class="metric"><div class="metric-label">靜息心率</div><div class="metric-value" id="kpiRhr">—</div><div class="metric-sub">bpm · 平均</div></article>
+      <article class="metric"><div class="metric-label">跑步距離</div><div class="metric-value" id="kpiRun">—</div><div class="metric-sub">km · 選定期間</div></article>
+    </div>
+    <article class="panel"><div class="panel-head"><div><h3>睡眠時長趨勢</h3><p>每日睡眠時數</p></div><span class="tag">Garmin</span></div><div id="sleepChart" class="chart"></div></article>
+    <article class="panel"><div class="panel-head"><div><h3>HRV 與靜息心率</h3><p>分開顯示，避免雙軸誤讀</p></div></div><div id="hrvChart" class="chart"></div><div id="rhrChart" class="chart compact"></div></article>
+    <article class="panel"><div class="panel-head"><div><h3>近期資料提示</h3><p>基於個人資料的描述性提示，不是診斷</p></div></div><div id="insights" class="insights"></div></article>
+    <div class="disclaimer">Garmin 指標屬穿戴裝置估算值，不能替代臨床檢查。趨勢與關聯不代表因果關係。</div>
+  </section>
+
+  <section class="page" id="page-sleep">
+    <div class="page-head"><div><div class="eyebrow">SLEEP</div><h2>睡眠監控</h2></div></div>
+    <div class="metric-grid three">
+      <article class="metric"><div class="metric-label">睡眠時長</div><div class="metric-value" id="sleepAvg">—</div><div class="metric-sub">小時 / 晚</div></article>
+      <article class="metric"><div class="metric-label">清醒時間</div><div class="metric-value" id="awakeAvg">—</div><div class="metric-sub">分鐘 / 晚</div></article>
+      <article class="metric"><div class="metric-label">清醒次數</div><div class="metric-value" id="awakeCountAvg">—</div><div class="metric-sub">次 / 晚</div></article>
+    </div>
+    <article class="panel"><div class="panel-head"><div><h3>睡眠階段</h3><p>深睡、淺睡、REM 與清醒時間</p></div></div><div id="stagesChart" class="chart"></div></article>
+    <article class="panel"><div class="panel-head"><div><h3>睡眠清醒時間</h3><p>Garmin 記錄值</p></div></div><div id="awakeChart" class="chart"></div></article>
+    <article class="panel"><h3>睡眠記錄</h3><div id="sleepTable" class="table-wrap"></div></article>
+  </section>
+
+  <section class="page" id="page-exercise">
+    <div class="page-head"><div><div class="eyebrow">ACTIVITY</div><h2>運動表現</h2></div></div>
+    <div class="metric-grid three">
+      <article class="metric"><div class="metric-label">運動次數</div><div class="metric-value" id="activityCount">—</div><div class="metric-sub">選定期間</div></article>
+      <article class="metric"><div class="metric-label">跑步距離</div><div class="metric-value" id="runDistance">—</div><div class="metric-sub">km</div></article>
+      <article class="metric"><div class="metric-label">跑步平均心率</div><div class="metric-value" id="runHr">—</div><div class="metric-sub">bpm</div></article>
+    </div>
+    <article class="panel"><div class="panel-head"><div><h3>每週跑量</h3><p>按活動日期歸週</p></div></div><div id="runChart" class="chart"></div></article>
+    <article class="panel"><h3>運動記錄</h3><div id="activityTable" class="table-wrap"></div></article>
+  </section>
+
+  <section class="page" id="page-metabolic">
+    <div class="page-head"><div><div class="eyebrow">METABOLIC</div><h2>血糖與代謝</h2></div><button class="primary small" id="addGlucose">＋ 記錄血糖</button></div>
+    <div class="metric-grid three">
+      <article class="metric"><div class="metric-label">最近空腹血糖</div><div class="metric-value" id="latestFasting">—</div><div class="metric-sub">mmol/L</div></article>
+      <article class="metric"><div class="metric-label">最近餐後 2h</div><div class="metric-value" id="latestPost">—</div><div class="metric-sub">mmol/L</div></article>
+      <article class="metric"><div class="metric-label">血糖記錄</div><div class="metric-value" id="glucoseCount">0</div><div class="metric-sub">筆</div></article>
+    </div>
+    <article class="panel"><div class="panel-head"><div><h3>血糖趨勢</h3><p>按測量類型篩選及呈現</p></div></div><div id="glucoseChart" class="chart"></div><div id="glucoseTable" class="table-wrap"></div></article>
+    <article class="panel"><div class="panel-head"><h3>化驗結果</h3><button class="text-btn" id="addLab">＋ 新增</button></div><div id="labTable" class="table-wrap"></div></article>
+  </section>
+
+  <section class="page" id="page-journal">
+    <div class="page-head"><div><div class="eyebrow">DAILY JOURNAL</div><h2>每日記錄</h2></div><button class="primary small" id="addJournal">＋ 新增記錄</button></div>
+    <p class="muted intro">補充 Garmin 無法直接提供的生活因素，協助分析睡眠、恢復與血糖的時間關係。</p>
+    <article class="panel"><div id="journalTable" class="table-wrap"></div></article>
+  </section>
+
+  <section class="page" id="page-data">
+    <div class="page-head"><div><div class="eyebrow">DATA CENTER</div><h2>資料中心</h2></div></div>
+    <article class="panel">
+      <h3>匯入 Garmin 資料</h3>
+      <p class="muted">支援原始 Garmin Connect JSON、含 data.json 的 ZIP，以及本專案附帶的標準化初始資料 JSON。重複記錄會依識別碼更新，不會重複累加。</p>
+      <label class="file-drop" for="importFile"><span class="file-icon">＋</span><strong>選擇 ZIP / JSON 檔案</strong><small>在 iPad「檔案」App 中選取 Garmin 匯出檔</small></label>
+      <input type="file" id="importFile" accept=".json,.zip,application/json,application/zip" hidden>
+      <div id="importStatus" class="status-line"></div>
+    </article>
+    <article class="panel">
+      <h3>備份與還原</h3><p class="muted">備份包含所有健康資料及手動記錄。請定期匯出，並將備份保存在「檔案」App 的本機位置。</p>
+      <div class="button-row"><button class="primary" id="exportBackup">匯出完整備份</button><label class="secondary-btn" for="restoreFile">還原備份</label><input id="restoreFile" type="file" accept=".json,application/json" hidden></div>
+      <div id="backupStatus" class="status-line"></div>
+    </article>
+    <article class="panel">
+      <h3>資料庫狀態</h3><div class="data-stats" id="dbStats"></div>
+      <button class="danger-outline" id="clearData">清除本機全部資料</button>
+    </article>
+    <article class="panel">
+      <h3>使用說明與限制</h3>
+      <ul class="help-list">
+        <li>資料僅保存在目前裝置的瀏覽器 IndexedDB，不會自動同步到其他裝置。</li>
+        <li>iPhone 與 iPad 各自有獨立資料庫；請用備份檔手動轉移。</li>
+        <li>不要清除 Safari 網站資料；定期匯出備份。</li>
+        <li>本地應用不會自動從 Garmin 同步，需手動匯入最新匯出檔。</li>
+        <li>若要安裝為 PWA，需透過 HTTPS 網址首次開啟；單純從「檔案」App 開啟 HTML 不等同完整 PWA。</li>
+      </ul>
+    </article>
+  </section>
+</main>
+<nav class="tabbar">
+  <button class="tab active" data-page="overview"><span>⌂</span><small>總覽</small></button>
+  <button class="tab" data-page="sleep"><span>◔</span><small>睡眠</small></button>
+  <button class="tab" data-page="exercise"><span>⌁</span><small>運動</small></button>
+  <button class="tab" data-page="metabolic"><span>◉</span><small>代謝</small></button>
+  <button class="tab" data-page="journal"><span>＋</span><small>日誌</small></button>
+  <button class="tab" data-page="data"><span>▤</span><small>資料</small></button>
+</nav>
+<div class="modal-backdrop hidden" id="modalBackdrop"><div class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h3 id="modalTitle">新增記錄</h3><button class="icon-btn" id="closeModal">×</button></div><form id="modalForm"><div id="modalFields"></div><div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">取消</button><button type="submit" class="primary">儲存</button></div></form></div></div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body></html>
